@@ -1,0 +1,9 @@
+:~  title+'Folio'
+    info+'What this ship publishes, on one public page.'
+    color+0x5.1604
+    version+[0 1 0]
+    website+'https://github.com/nosfyl/folio'
+    license+'MIT'
+    base+'folio'
+    site+/folio
+==
