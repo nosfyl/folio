@@ -70,11 +70,17 @@ const FIG = (() => {
     o[0] = d * cos(a); o[1] = d * sin(a) * .9; o[2] = min(1, z * 1.5) * (hash(s, 4) > .82 ? 1 : .62) * min(1, (1.02 - z) * 9) + .04;
   };
 
+  // RemiliaNET's own mark, on a 24 by 24 grid
+  const REMILIA = 'M5.1 2.8V9.7a1.7 1.7 0 0 0 3.4 0V1.05A11.5 11.5 0 0 1 15.5 1.05V9.7a1.7 1.7 0 0 0 3.4 0V2.8A11.5 11.5 0 1 1 5.1 2.8ZM2.6 12.6A9.4 9.3 0 0 0 21.4 12.6A9.4 7.6 0 0 1 2.6 12.6Z';
   F.chibi = () => {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'), shape = new Path2D(REMILIA), g2 = document.createElement('canvas').getContext('2d'); path.setAttribute('d', REMILIA);
+    const long = path.getTotalLength(), put = (x, y) => [-.58 + (x - 12) * .033, -.03 + (y - 12) * .033], edge = Array.from({ length: 900 }, (_, j) => { const q = path.getPointAtLength(j / 900 * long); return put(q.x, q.y); }), body = [];
+    for (let j = 0; body.length < 2600 && j < 9000; j++) { const x = hash(j, 21) * 24, y = hash(j, 22) * 24; if (g2.isPointInPath(shape, x, y, 'evenodd')) body.push(put(x, y)); }
+    const face = [{ n: long * .033 * 1.5, at: u => edge[min(899, floor(u * 900))], b: .74, k: 0 }, { n: 15, at: (u, i) => body[i % body.length], b: .56, k: 0 }];
     const bars = [.44, .58, .9, .27, .4, .34, .68, .82], X = -.02, W = .1, S = .128;
-    const g = still(trace(arc(-.56, -.02, .36, .36, .68), arc(-.56, -.02, .35, .35, .4), arc(-.56, .02, .2, .17, .75, 0, .35, Math.PI - .35, 2), [-1, 1].map(s => [0, .5, 1].map(q => arc(-.56 + s * .12, -.12, .03 * q + .003, .06 * q + .003, .9, 9, 0, TAU, 1.6))),
+    const g = still(trace(face,
       line(X - .02, .4, 1, .4, .7), [0, .3, .6, .9].map(y => line(X, .4 - y * .9, 1, .4 - y * .9, .13)), bars.map((_, j) => [rect(X + j * S, 0, W, 1, .62, 10 + j, .7), fill(X + j * S, 0, W, 1, .24, 10 + j, .8)])));
-    return (i, t, o) => { const k = g(i, t, o); if (k === 9 && t % 4.2 > 4.05) o[1] = -.12; else if (k > 9) { const j = k - 10, h = bars[j] * (.86 + .14 * sin(t * .7 + j * 1.9)); o[1] = .4 - o[1] * h * .86; } };
+    return (i, t, o) => { const k = g(i, t, o); if (k > 9) { const j = k - 10, h = bars[j] * (.86 + .14 * sin(t * .7 + j * 1.9)); o[1] = .4 - o[1] * h * .86; } };
   };
 
   F.iron = () => {
