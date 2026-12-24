@@ -134,9 +134,19 @@
       ['version' s+(rap 3 (join '.' (turn `(list @ud)`~[major.version.d minor.version.d patch.version.d] |=(n=@ud (crip (a-co:co n))))))]
       ['updated' (sect at)]
       ['source' s+website.d]
-      ::  a page outside /apps may be open to anyone. the page checks
-      ['page' ?.(?=(%site -.href.d) ~ ?:(?=([%apps *] path.href.d) ~ s+(spat path.href.d)))]
+      ['page' ?~(at=(page desk href.d) ~ s+(spat u.at))]
   ==
+::  +page: a page outside /apps, which may be open to anyone. the browser checks.
+::  the docket may name one; if not, see whether something serves /[desk]
+::
+++  page
+  |=  [=desk =href:docket]
+  ^-  (unit path)
+  ?:  &(?=(%site -.href) !?=([%apps *] path.href))  `path.href
+  =/  all
+    ;;  (list [[site=(unit @t) =path] *])
+    .^(* %e /(scot %p our.bowl)/bindings/(scot %da now.bowl))
+  ?:((lien all |=([[* =path] *] =(/[desk] path))) `/[desk] ~)
 ::  +icon: marks differ from desk to desk, so take what's there as a noun
 ::
 ++  icon
