@@ -2,7 +2,7 @@
 
 *Everything ~nosfyl publishes, drawn in one field of points.*
 
-**See it:** [nosfyl.tylerirl.com/folio](https://nosfyl.tylerirl.com/folio)
+**See it:** [nosfyl.com/folio](https://www.nosfyl.com/folio)
 
 ![The star on its horizon, with every app in orbit](docs/star.png)
 
