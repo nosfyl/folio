@@ -108,6 +108,21 @@ const FIG = (() => {
     };
   };
 
+  F.savor = () => { // a rolodex, turning over a card at a time
+    const K = 5, W = .62, H = .6, Y = .42, T = 2.8;
+    const card = trace(rect(-W, 0, W * 2, H, .62, 0), fill(-W, 0, W * 2, H, .13, 0, .7), [[-.2, H, -.2, H + .08], [.2, H, .2, H + .08], [-.2, H + .08, .2, H + .08]].map(q => line(...q, .8, 1, 1.6)),
+      [[.44, .1], [.34, -.04], [.24, .04], [.14, -.14]].map(([y, x]) => line(-W + .1, y, x, y, .7, 0)), arc(.4, .39, .075, .095, .85, 0, 0, TAU, 1.6), line(.4, .295, .4, .1, .85, 0, 1.8));
+    const axle = trace(rect(-.82, Y - .02, 1.64, .04, .6), [-1, 1].flatMap(s => [.1, .06].map(d => arc(s * .86, Y, d, d, .9))));
+    return (i, t, o) => {
+      if (i % 9 === 0) { o[0] = axle[i * 4]; o[1] = axle[i * 4 + 1]; o[2] = axle[i * 4 + 2]; return; }
+      const j = i % K, turn = floor(t / T) + ease((t % T - 1.5) / 1.3), s = ((j - turn) % K + K + 1) % K - 1; // 0 is the card in front, below that it's falling
+      let x = card[i * 4], y = card[i * 4 + 1], b = card[i * 4 + 2]; if (card[i * 4 + 3]) x += [-.36, 0, .34, -.18, .18][j];
+      if (s < 0) { const a = -s * Math.PI, near = 1 + sin(a) * y * .3; o[0] = x * near; o[1] = Y - y * cos(a) + sin(a) * y * .12; o[2] = b * min(1, max(0, (1.75 - a) * 1.4)); return; }
+      o[0] = x * (1 - s * .045); o[1] = Y - y - s * .085; o[2] = b * (1 - s * .13) * min(1, (K - 1 - s) * 2.5);
+      if (s > .02 && y + .085 * min(1, s) < H * cos(max(0, 1 - s) * Math.PI) + .004) o[2] = 0; // behind the next card, until that has fallen
+    };
+  };
+
   // a floppy, a book, whatever it is: from the icon
   F.icon = img => { const g = still(sample(img, .64)); return (i, t, o) => { g(i, t, o); const b = sin(t * 1.1 + o[0] * 3 + o[1] * 2); o[0] += b * .006; o[1] += cos(t + o[0] * 4) * .008; o[2] += b * .1; }; };
   F.dust = () => (i, t, o) => { const a = r(i, 0) * TAU + t * .05, d = r(i, 1) ** .5 * .6; o[0] = d * cos(a); o[1] = d * sin(a); o[2] = .2 + r(i, 2) * .4; };
