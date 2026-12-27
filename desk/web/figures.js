@@ -123,6 +123,22 @@ const FIG = (() => {
     };
   };
 
+  F.colony = () => { // three empires fill a map, until the month is over and it all begins again
+    const S = .118, R3 = Math.sqrt(3), T = 13, cells = [], homes = [[-.6, -.2], [.12, .32], [.62, -.24]];
+    for (let q = -9; q < 10; q++) for (let k = -4; k < 5; k++) { const x = S * R3 * (q + k / 2), y = S * 1.5 * k; if (abs(x) < .97 && abs(y) < .62 && abs(x) + abs(y) * .5 < 1.06) cells.push({ x, y }); }
+    const by = (x, y) => cells.reduce((b, c) => (hypot(c.x - x, c.y - y) < hypot(b.x - x, b.y - y) ? c : b)), H = homes.map(h => by(...h));
+    cells.forEach((c, j) => { const d = H.map(h => hypot(c.x - h.x, c.y - h.y) / (S * R3)), m = min(...d); c.o = d.indexOf(m); c.at = m < .1 ? 0 : m + hash(j, 3) * 1.6; c.near = [0, 1, 2, 3, 4, 5].map(e => { const x = c.x + S * R3 * cos(e * TAU / 6), y = c.y + S * R3 * sin(e * TAU / 6), n = by(x, y); return hypot(n.x - x, n.y - y) < .01 ? n : null; }); });
+    return (i, t, o) => {
+      const u = t % T, end = ease((u - T + 1.2) / 1.2), g = u * .62 + .2;
+      if (i % 11 === 0) { const j = floor(i / 11), h = H[j % 3], a = r(i, 0) * TAU, ring = j % 5 < 2, d = ring ? .086 : .055 * r(i, 1) ** .5; o[0] = h.x + d * cos(a); o[1] = h.y + d * sin(a); o[2] = (ring ? .7 : .95) + .1 * sin(t * 2 + j % 3); return; }
+      if (i % 11 === 1) { const j = floor(i / 11), f = j % 4, n = floor(t / 2.6 + f / 4), a = H[floor(hash(n, f) * 3)], c = cells[floor(hash(f, n) * cells.length)], w = ease((t / 2.6 + f / 4) % 1 * 1.25) - r(i, 0) ** 2 * .16, bend = sin(max(0, w) * Math.PI) * .16; o[0] = a.x + (c.x - a.x) * max(0, w); o[1] = a.y + (c.y - a.y) * max(0, w) - bend; o[2] = w < 0 || w > .985 ? 0 : 1 - r(i, 0) * .7; return; } // fleets
+      const c = cells[i % cells.length], age = g - c.at, mine = age > 0, v = r(i, 1) * 6, e = floor(v), f = v - e, pop = mine && age < .35 ? 1 - age / .35 : 0, k = S * (.93 + pop * .2);
+      if (r(i, 2) > .8) { const a = r(i, 0) * TAU, d = S * .72 * r(i, 3) ** .5; o[0] = c.x + d * cos(a); o[1] = c.y + d * sin(a); o[2] = mine ? (.22 + pop * .7) * (1 - end) : 0; return; }
+      const a = (e - .5) * TAU / 6, b = (e + .5) * TAU / 6, n = c.near[e], edge = mine && !(n && n.o === c.o && n.at < g);
+      o[0] = c.x + k * (cos(a) + (cos(b) - cos(a)) * f); o[1] = c.y + k * (sin(a) + (sin(b) - sin(a)) * f); o[2] = .13 + (mine ? (edge ? .7 : .12) + pop * .5 : 0) * (1 - end);
+    };
+  };
+
   // a floppy, a book, whatever it is: from the icon
   F.icon = img => { const g = still(sample(img, .64)); return (i, t, o) => { g(i, t, o); const b = sin(t * 1.1 + o[0] * 3 + o[1] * 2); o[0] += b * .006; o[1] += cos(t + o[0] * 4) * .008; o[2] += b * .1; }; };
   F.dust = () => (i, t, o) => { const a = r(i, 0) * TAU + t * .05, d = r(i, 1) ** .5 * .6; o[0] = d * cos(a); o[1] = d * sin(a); o[2] = .2 + r(i, 2) * .4; };
