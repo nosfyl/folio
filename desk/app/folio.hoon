@@ -11,7 +11,7 @@
 ::      :folio [%demo ~[%vantage %drift]]    and  :folio [%demo ~]  to stop
 ::
 /-  docket
-/+  default-agent, dbug, server
+/+  default-agent, dbug, server, fresh
 |%
 +$  state-0  [%0 demo=(list desk)]
 +$  card  card:agent:gall
@@ -42,7 +42,7 @@
   ?+    mark  (on-poke:def mark vase)
       %handle-http-request
     =+  !<([eyre-id=@ta req=inbound-request:eyre] vase)
-    [(give-simple-payload:app:server eyre-id (handle:hc request.req)) this]
+    [(give-simple-payload:app:server eyre-id (~(send fresh bowl req) (handle:hc request.req))) this]
   ::
       %noun
     ?>  =(our src):bowl
