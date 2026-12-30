@@ -81,7 +81,7 @@
     =/  rl  (parse-request-line:server url.request)
     [site.rl ext.rl]
   ?+    at  not-found:gen:server
-      [[%folio ~] ~]               (file /web/index/html)
+      [[%folio ?(~ [%$ ~])] ~]     (file /web/index/html)  ::  /folio/ too (Glurff asks for it)
       [[%folio %apps ~] ~ %json]   (json-response:gen:server apps-json)
       [[%folio %icon @ ~] ~]
     =*  d  i.t.t.site.at
